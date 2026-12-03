@@ -1,0 +1,159 @@
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+import DashboardView from './components/DashboardView';
+import LiveMapView from './components/LiveMapView';
+import VehiclesView from './components/VehiclesView';
+import IncidentsView from './components/IncidentsView';
+import AnalyticsView from './components/AnalyticsView';
+import ReportsView from './components/ReportsView';
+import SettingsView from './components/SettingsView';
+import { CITIES, VEHICLES, INCIDENTS } from './data/mockData';
+
+const PAGE_META = {
+  dashboard: {
+    title: 'Operations Dashboard',
+    subtitle: 'Real-time city monitoring and road safety insights',
+  },
+  'live-map': {
+    title: 'Live GIS Map',
+    subtitle: 'Real-time vehicles, routes and urban hazards',
+  },
+  vehicles: {
+    title: 'Vehicle Inspection',
+    subtitle: 'Live fleet telemetry, route progress and diagnostics',
+  },
+  incidents: {
+    title: 'Incident Alerts',
+    subtitle: 'Active alerts and reported road incidents',
+  },
+  analytics: {
+    title: 'Safety & Air Analytics',
+    subtitle: 'Corridor performance, road health and PM2.5 trends',
+  },
+  reports: {
+    title: 'Inspection Reports',
+    subtitle: 'Downloadable municipal road safety and AQI audits',
+  },
+  settings: {
+    title: 'System Settings',
+    subtitle: 'Configure alert thresholds, telemetry and authority preferences',
+  },
+};
+
+export default function App() {
+  const [activePage, setActivePage] = useState('dashboard');
+  const [selectedCity, setSelectedCity] = useState(CITIES[0]);
+  const [focusedIncident, setFocusedIncident] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const meta = PAGE_META[activePage] || PAGE_META.dashboard;
+
+  const handleNavigate = (page) => {
+    setActivePage(page);
+    setMobileMenuOpen(false);
+    if (page !== 'live-map') {
+      setFocusedIncident(null);
+    }
+  };
+
+  const handleViewIncidentOnMap = (incident) => {
+    setFocusedIncident(incident);
+    setActivePage('live-map');
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-[#F8F9FD] flex overflow-x-hidden relative">
+      {/* Desktop Sidebar */}
+      <div className="hidden md:flex">
+        <Sidebar
+          activePage={activePage}
+          onNavigate={handleNavigate}
+          cities={CITIES}
+          selectedCity={selectedCity}
+          onSelectCity={setSelectedCity}
+        />
+      </div>
+
+      {/* Mobile Drawer Sidebar */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 flex h-full">
+            <Sidebar
+              activePage={activePage}
+              onNavigate={handleNavigate}
+              cities={CITIES}
+              selectedCity={selectedCity}
+              onSelectCity={setSelectedCity}
+            />
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-4 right-3 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-slate-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0 min-h-screen p-4 sm:p-6 lg:p-7 flex flex-col">
+          {/* Mobile Menu Trigger */}
+          <div className="flex items-center justify-between md:hidden mb-3">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-[13px] font-semibold shadow-xs"
+            >
+              <Menu className="w-4 h-4" />
+              <span>Menu</span>
+            </button>
+            <span className="text-[12.5px] font-semibold text-violet-700 bg-violet-100 px-3 py-1 rounded-full">
+              City: {selectedCity.name}
+            </span>
+          </div>
+
+          <Header
+            title={meta.title}
+            subtitle={meta.subtitle}
+            onNavigate={handleNavigate}
+          />
+
+          <div className="flex-1 flex flex-col">
+            {activePage === 'dashboard' && (
+              <DashboardView cityData={selectedCity} onNavigate={handleNavigate} />
+            )}
+            {activePage === 'live-map' && (
+              <LiveMapView
+                cityData={selectedCity}
+                vehicles={VEHICLES}
+                incidents={INCIDENTS}
+                focusedIncident={focusedIncident}
+                onClearFocusedIncident={() => setFocusedIncident(null)}
+              />
+            )}
+            {activePage === 'vehicles' && (
+              <VehiclesView
+                cityData={selectedCity}
+                vehicles={VEHICLES}
+                incidents={INCIDENTS}
+              />
+            )}
+            {activePage === 'incidents' && (
+              <IncidentsView
+                incidents={INCIDENTS}
+                onViewOnMap={handleViewIncidentOnMap}
+              />
+            )}
+            {activePage === 'analytics' && <AnalyticsView cityData={selectedCity} />}
+            {activePage === 'reports' && <ReportsView cityData={selectedCity} />}
+            {activePage === 'settings' && <SettingsView cityData={selectedCity} />}
+          </div>
+        </main>
+    </div>
+  );
+}
