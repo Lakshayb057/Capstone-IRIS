@@ -1,0 +1,17 @@
+{
+  "name": "IRIS — Intelligent Road Inspection & Safety",
+  "short_name": "IRIS",
+  "description": "Real-time city monitoring, transit telemetry, and road safety insights.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FD",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "/iris-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

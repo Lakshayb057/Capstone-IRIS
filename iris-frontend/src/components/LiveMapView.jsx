@@ -35,7 +35,7 @@ export default function LiveMapView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1">
       {/* Map Area */}
-      <div className="lg:col-span-8 xl:col-span-9 relative min-h-[440px] lg:min-h-[calc(100vh-145px)]">
+      <div className="lg:col-span-8 xl:col-span-9 relative h-[340px] sm:h-[420px] lg:h-auto lg:min-h-[calc(100vh-145px)]">
         <CityMapCanvas
           cityName={cityData.centerLabel}
           vehicles={vehicles}

@@ -9,6 +9,7 @@ import {
   Settings,
   ChevronDown,
   Check,
+  X,
 } from 'lucide-react';
 import IrisLogo from './IrisLogo';
 
@@ -22,15 +23,31 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-export default function Sidebar({ activePage, onNavigate, cities, selectedCity, onSelectCity }) {
+export default function Sidebar({
+  activePage,
+  onNavigate,
+  cities,
+  selectedCity,
+  onSelectCity,
+  onClose,
+}) {
   const [cityOpen, setCityOpen] = useState(false);
 
   return (
-    <aside className="iris-sidebar w-[236px] min-h-screen flex-shrink-0 flex flex-col justify-between p-4 select-none">
+    <aside className="iris-sidebar w-[256px] md:w-[236px] h-full min-h-[100dvh] flex-shrink-0 flex flex-col justify-between p-4 pb-[max(1rem,env(safe-area-inset-bottom))] select-none">
       <div>
-        {/* Brand */}
-        <div className="mb-6 pt-1">
+        {/* Brand + Optional Mobile Close Button */}
+        <div className="mb-6 pt-1 flex items-start justify-between gap-2">
           <IrisLogo />
+          {onClose && (
+            <button
+              onClick={onClose}
+              aria-label="Close navigation menu"
+              className="w-9 h-9 rounded-xl bg-slate-100/80 hover:bg-violet-100 text-slate-600 hover:text-violet-700 flex items-center justify-center transition-colors cursor-pointer md:hidden flex-shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Nav Links */}

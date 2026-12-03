@@ -120,7 +120,7 @@ export default function IncidentsView({ incidents, onViewOnMap }) {
   return (
     <div className="space-y-4">
       {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
         {['All', 'Traffic', 'Road', 'Environment'].map((tab) => {
           const active = filter === tab;
           return (
@@ -134,7 +134,7 @@ export default function IncidentsView({ incidents, onViewOnMap }) {
                     : incidents.find((i) => i.category === tab);
                 if (firstMatch) setSelectedId(firstMatch.id);
               }}
-              className={`px-4 py-1.5 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
+              className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
                 active
                   ? 'iris-purple-btn text-white'
                   : 'bg-white border border-slate-200/90 text-[#1F2937] hover:border-violet-300'

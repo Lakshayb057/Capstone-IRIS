@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Sidebar from './components/Sidebar';
-import Header from './components/Header';
+import Header, { HeaderActions } from './components/Header';
+import IrisLogo from './components/IrisLogo';
 import DashboardView from './components/DashboardView';
 import LiveMapView from './components/LiveMapView';
 import VehiclesView from './components/VehiclesView';
@@ -64,7 +65,23 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F8F9FD] flex overflow-x-hidden relative">
+    <div className="min-h-[100dvh] w-full bg-[#F8F9FD] flex flex-col md:flex-row overflow-x-hidden relative">
+      {/* Unified Mobile & Small-Screen Top Bar (< md) */}
+      <div className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="w-9 h-9 rounded-xl bg-slate-100/80 hover:bg-violet-100 text-slate-800 hover:text-violet-700 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <Menu className="w-5 h-5" strokeWidth={2.2} />
+          </button>
+          <IrisLogo compact />
+        </div>
+
+        <HeaderActions onNavigate={handleNavigate} compact />
+      </div>
+
       {/* Desktop Sidebar */}
       <div className="hidden md:flex">
         <Sidebar
@@ -76,84 +93,66 @@ export default function App() {
         />
       </div>
 
-      {/* Mobile Drawer Sidebar */}
+      {/* Mobile 3-Bar Slide-Over Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full">
+          <div className="relative z-10 flex h-full shadow-2xl">
             <Sidebar
               activePage={activePage}
               onNavigate={handleNavigate}
               cities={CITIES}
               selectedCity={selectedCity}
               onSelectCity={setSelectedCity}
+              onClose={() => setMobileMenuOpen(false)}
             />
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-3 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-slate-600"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 min-h-screen p-4 sm:p-6 lg:p-7 flex flex-col">
-          {/* Mobile Menu Trigger */}
-          <div className="flex items-center justify-between md:hidden mb-3">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-[13px] font-semibold shadow-xs"
-            >
-              <Menu className="w-4 h-4" />
-              <span>Menu</span>
-            </button>
-            <span className="text-[12.5px] font-semibold text-violet-700 bg-violet-100 px-3 py-1 rounded-full">
-              City: {selectedCity.name}
-            </span>
-          </div>
+      <main className="flex-1 min-w-0 min-h-[calc(100dvh-56px)] md:min-h-screen p-3.5 sm:p-5 lg:p-7 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col">
+        <Header
+          title={meta.title}
+          subtitle={meta.subtitle}
+          cityName={selectedCity.name}
+          onNavigate={handleNavigate}
+        />
 
-          <Header
-            title={meta.title}
-            subtitle={meta.subtitle}
-            onNavigate={handleNavigate}
-          />
-
-          <div className="flex-1 flex flex-col">
-            {activePage === 'dashboard' && (
-              <DashboardView cityData={selectedCity} onNavigate={handleNavigate} />
-            )}
-            {activePage === 'live-map' && (
-              <LiveMapView
-                cityData={selectedCity}
-                vehicles={VEHICLES}
-                incidents={INCIDENTS}
-                focusedIncident={focusedIncident}
-                onClearFocusedIncident={() => setFocusedIncident(null)}
-              />
-            )}
-            {activePage === 'vehicles' && (
-              <VehiclesView
-                cityData={selectedCity}
-                vehicles={VEHICLES}
-                incidents={INCIDENTS}
-              />
-            )}
-            {activePage === 'incidents' && (
-              <IncidentsView
-                incidents={INCIDENTS}
-                onViewOnMap={handleViewIncidentOnMap}
-              />
-            )}
-            {activePage === 'analytics' && <AnalyticsView cityData={selectedCity} />}
-            {activePage === 'reports' && <ReportsView cityData={selectedCity} />}
-            {activePage === 'settings' && <SettingsView cityData={selectedCity} />}
-          </div>
-        </main>
+        <div className="flex-1 flex flex-col">
+          {activePage === 'dashboard' && (
+            <DashboardView cityData={selectedCity} onNavigate={handleNavigate} />
+          )}
+          {activePage === 'live-map' && (
+            <LiveMapView
+              cityData={selectedCity}
+              vehicles={VEHICLES}
+              incidents={INCIDENTS}
+              focusedIncident={focusedIncident}
+              onClearFocusedIncident={() => setFocusedIncident(null)}
+            />
+          )}
+          {activePage === 'vehicles' && (
+            <VehiclesView
+              cityData={selectedCity}
+              vehicles={VEHICLES}
+              incidents={INCIDENTS}
+            />
+          )}
+          {activePage === 'incidents' && (
+            <IncidentsView
+              incidents={INCIDENTS}
+              onViewOnMap={handleViewIncidentOnMap}
+            />
+          )}
+          {activePage === 'analytics' && <AnalyticsView cityData={selectedCity} />}
+          {activePage === 'reports' && <ReportsView cityData={selectedCity} />}
+          {activePage === 'settings' && <SettingsView cityData={selectedCity} />}
+        </div>
+      </main>
     </div>
   );
 }
